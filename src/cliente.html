@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cumbre Ciclos · Ventas</title>
+<style>
+*{box-sizing:border-box}
+body{background:#edf3f4;color:#102d43;font:16px 'Segoe UI',sans-serif;margin:0}
+main{max-width:890px;margin:4vh auto;padding:26px 32px;background:white;border-top:5px solid #006a62}
+strong, a {color:#006a62} strong{letter-spacing:2px;font-size:14px}
+h1{font-size:30px;margin:6px 0 14px}p{margin:6px 0 20px}
+form{padding:18px 0;border-top:1px solid #b8cbcd;display:flex;flex-wrap:wrap;gap:16px;align-items:end}
+input,button{display:block;padding:9px 13px;font:inherit;margin-top:6px;border:1px solid #799194;border-radius:4px}
+button{cursor:pointer;color:white;background:#006a62;border:1px solid #006a62;font-weight:bold}
+button:disabled{opacity:.6}
+article{background:#eff6f6;padding:13px 16px;margin:8px 0}
+article p{margin:5px 0}a{font-weight:600;float:right}
+#msg{color:#884121}label{font-weight:500}
+</style>
+<main>
+<strong>CUMBRE CICLOS</strong>
+<h1>Ventas por producto</h1>
+<p id="origen">Conectando con SQL Server…</p>
+<form>
+<label>Fecha inicial<input type="date" name="inicio" required value="2014-05-01"></label>
+<label>Fecha final<input type="date" name="fin" required value="2014-05-31"></label>
+<button disabled>Generar PDF</button>
+</form>
+<div id="msg" role="status"></div>
+<section></section>
+</main>
+<script>
+const form=document.querySelector('form'), btn=document.querySelector('button');
+const mensaje=document.querySelector('#msg');
+async function datos(url,method='GET'){
+  const resp=await fetch(url,{method});
+  const r=await resp.json();
+  if(!resp.ok) throw Error(r.error);
+  return r;
+}
+datos('/historial').then(r=>{
+  document.querySelector('#origen').textContent='SQL Server conectado · '+r.base+' · '+r.pedidos+
+    ' pedidos del '+r.desde+' al '+r.hasta;
+  btn.disabled=false;
+}).catch(e=>document.querySelector('#origen').textContent=e.message);
+form.onsubmit=async e=>{
+  e.preventDefault();
+  btn.disabled=true;
+  mensaje.textContent='Consultando las ventas y generando el PDF…';
+  try{
+    const r=await datos('/ventas?'+new URLSearchParams(new FormData(form)),'POST');
+    const ficha=document.createElement('article'), link=document.createElement('a');
+    link.href='/'+r.archivo; link.target='_blank'; link.rel='noopener'; link.textContent='Abrir PDF ↗';
+    const titulo=document.createElement('b'), detalle=document.createElement('p');
+    titulo.textContent=r.inicio+'   a   '+r.fin;
+    detalle.textContent=r.productos+' productos · '+r.unidades+' unidades · '+
+      r.ventas.toLocaleString('en-US',{minimumFractionDigits:2})+' USD · Alta Venta: '+r.altas;
+    ficha.append(link,titulo,detalle);
+    document.querySelector('section').prepend(ficha);
+    mensaje.textContent='';
+  }catch(error){mensaje.textContent=error.message}
+  finally{btn.disabled=false}
+};
+</script>
+</html>
