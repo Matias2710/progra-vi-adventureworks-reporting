@@ -1,6 +1,6 @@
 # Ventas por producto en AdventureWorks2019
 
-Material de revisión generado con asistencia de IA (Codex). El prototipo usa SQL Server, Node.js y pdfmake. El informe explica la comparación, la arquitectura, las evidencias y las fuentes. La aceptación académica de la asistencia debe confirmarse con el docente.
+El formulario permite elegir dos fechas y descargar las ventas por producto en PDF. SQL Server calcula los importes y Node.js genera un documento por intervalo con pdfmake. El informe incluye la metodología y la declaración de uso de Codex.
 
 - [Informe de los ejercicios 1 a 4](docs/Informe_IN3114.pdf)
 - [Mayo de 2014](reportes/ventas_2014-05-01_2014-05-31.pdf) y [junio de 2014](reportes/ventas_2014-06-01_2014-06-30.pdf)
